@@ -1,0 +1,420 @@
+{
+  "format": "atlas-share-r02",
+  "demo": true,
+  "floors": [
+    {
+      "id": "T01",
+      "label": "Tầng 1"
+    },
+    {
+      "id": "T02",
+      "label": "Tầng 2"
+    }
+  ],
+  "sheets": [
+    {
+      "floor": "T01",
+      "code": "DEMO-KT-01",
+      "kind": "architecture",
+      "title": "Mặt bằng tầng 1",
+      "size": [
+        2500,
+        1700
+      ],
+      "id": "demo-1-architecture",
+      "image": "drawings/demo-1-architecture.webp",
+      "preview": {
+        "size": [
+          1440,
+          979
+        ],
+        "image": "drawings/preview-demo-1-architecture.webp"
+      },
+      "markers": [
+        {
+          "id": "demo-1-architecture-01",
+          "label": "Sảnh A",
+          "rect": [
+            0.0784,
+            0.30176470588235293,
+            0.236,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-1-architecture-02",
+          "label": "Phòng A1",
+          "rect": [
+            0.2904,
+            0.30176470588235293,
+            0.448,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-1-architecture-03",
+          "label": "Phòng A2",
+          "rect": [
+            0.5024,
+            0.30176470588235293,
+            0.66,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-1-architecture-04",
+          "label": "Phòng A3",
+          "rect": [
+            0.7144,
+            0.30176470588235293,
+            0.872,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-1-architecture-05",
+          "label": "Phòng A4",
+          "rect": [
+            0.0784,
+            0.6223529411764706,
+            0.236,
+            0.6570588235294118
+          ]
+        },
+        {
+          "id": "demo-1-architecture-06",
+          "label": "Khu đọc sách",
+          "rect": [
+            0.2904,
+            0.6223529411764706,
+            0.448,
+            0.6570588235294118
+          ]
+        },
+        {
+          "id": "demo-1-architecture-07",
+          "label": "Phòng A5",
+          "rect": [
+            0.5024,
+            0.6223529411764706,
+            0.66,
+            0.6570588235294118
+          ]
+        },
+        {
+          "id": "demo-1-architecture-08",
+          "label": "Kho A",
+          "rect": [
+            0.7144,
+            0.6223529411764706,
+            0.872,
+            0.6570588235294118
+          ]
+        }
+      ]
+    },
+    {
+      "floor": "T01",
+      "code": "DEMO-CS-01",
+      "kind": "lighting",
+      "title": "Mặt bằng chiếu sáng mẫu",
+      "size": [
+        2500,
+        1700
+      ],
+      "id": "demo-1-lighting",
+      "image": "drawings/demo-1-lighting.webp",
+      "preview": {
+        "size": [
+          1440,
+          979
+        ],
+        "image": "drawings/preview-demo-1-lighting.webp"
+      },
+      "markers": [
+        {
+          "id": "demo-1-lighting-01",
+          "label": "Sảnh A",
+          "rect": [
+            0.0784,
+            0.30176470588235293,
+            0.236,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-1-lighting-02",
+          "label": "Phòng A1",
+          "rect": [
+            0.2904,
+            0.30176470588235293,
+            0.448,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-1-lighting-03",
+          "label": "Phòng A2",
+          "rect": [
+            0.5024,
+            0.30176470588235293,
+            0.66,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-1-lighting-04",
+          "label": "Phòng A3",
+          "rect": [
+            0.7144,
+            0.30176470588235293,
+            0.872,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-1-lighting-05",
+          "label": "Phòng A4",
+          "rect": [
+            0.0784,
+            0.6223529411764706,
+            0.236,
+            0.6570588235294118
+          ]
+        },
+        {
+          "id": "demo-1-lighting-06",
+          "label": "Khu đọc sách",
+          "rect": [
+            0.2904,
+            0.6223529411764706,
+            0.448,
+            0.6570588235294118
+          ]
+        },
+        {
+          "id": "demo-1-lighting-07",
+          "label": "Phòng A5",
+          "rect": [
+            0.5024,
+            0.6223529411764706,
+            0.66,
+            0.6570588235294118
+          ]
+        },
+        {
+          "id": "demo-1-lighting-08",
+          "label": "Kho A",
+          "rect": [
+            0.7144,
+            0.6223529411764706,
+            0.872,
+            0.6570588235294118
+          ]
+        }
+      ]
+    },
+    {
+      "floor": "T02",
+      "code": "DEMO-KT-02",
+      "kind": "architecture",
+      "title": "Mặt bằng tầng 2",
+      "size": [
+        2500,
+        1700
+      ],
+      "id": "demo-2-architecture",
+      "image": "drawings/demo-2-architecture.webp",
+      "preview": {
+        "size": [
+          1440,
+          979
+        ],
+        "image": "drawings/preview-demo-2-architecture.webp"
+      },
+      "markers": [
+        {
+          "id": "demo-2-architecture-01",
+          "label": "Sảnh B",
+          "rect": [
+            0.0784,
+            0.30176470588235293,
+            0.236,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-2-architecture-02",
+          "label": "Phòng B1",
+          "rect": [
+            0.2904,
+            0.30176470588235293,
+            0.448,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-2-architecture-03",
+          "label": "Phòng B2",
+          "rect": [
+            0.5024,
+            0.30176470588235293,
+            0.66,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-2-architecture-04",
+          "label": "Phòng B3",
+          "rect": [
+            0.7144,
+            0.30176470588235293,
+            0.872,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-2-architecture-05",
+          "label": "Phòng B4",
+          "rect": [
+            0.0784,
+            0.6223529411764706,
+            0.236,
+            0.6570588235294118
+          ]
+        },
+        {
+          "id": "demo-2-architecture-06",
+          "label": "Khu sinh hoạt",
+          "rect": [
+            0.2904,
+            0.6223529411764706,
+            0.448,
+            0.6570588235294118
+          ]
+        },
+        {
+          "id": "demo-2-architecture-07",
+          "label": "Phòng B5",
+          "rect": [
+            0.5024,
+            0.6223529411764706,
+            0.66,
+            0.6570588235294118
+          ]
+        },
+        {
+          "id": "demo-2-architecture-08",
+          "label": "Kho B",
+          "rect": [
+            0.7144,
+            0.6223529411764706,
+            0.872,
+            0.6570588235294118
+          ]
+        }
+      ]
+    },
+    {
+      "floor": "T02",
+      "code": "DEMO-CS-02",
+      "kind": "lighting",
+      "title": "Mặt bằng chiếu sáng mẫu",
+      "size": [
+        2500,
+        1700
+      ],
+      "id": "demo-2-lighting",
+      "image": "drawings/demo-2-lighting.webp",
+      "preview": {
+        "size": [
+          1440,
+          979
+        ],
+        "image": "drawings/preview-demo-2-lighting.webp"
+      },
+      "markers": [
+        {
+          "id": "demo-2-lighting-01",
+          "label": "Sảnh B",
+          "rect": [
+            0.0784,
+            0.30176470588235293,
+            0.236,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-2-lighting-02",
+          "label": "Phòng B1",
+          "rect": [
+            0.2904,
+            0.30176470588235293,
+            0.448,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-2-lighting-03",
+          "label": "Phòng B2",
+          "rect": [
+            0.5024,
+            0.30176470588235293,
+            0.66,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-2-lighting-04",
+          "label": "Phòng B3",
+          "rect": [
+            0.7144,
+            0.30176470588235293,
+            0.872,
+            0.33647058823529413
+          ]
+        },
+        {
+          "id": "demo-2-lighting-05",
+          "label": "Phòng B4",
+          "rect": [
+            0.0784,
+            0.6223529411764706,
+            0.236,
+            0.6570588235294118
+          ]
+        },
+        {
+          "id": "demo-2-lighting-06",
+          "label": "Khu sinh hoạt",
+          "rect": [
+            0.2904,
+            0.6223529411764706,
+            0.448,
+            0.6570588235294118
+          ]
+        },
+        {
+          "id": "demo-2-lighting-07",
+          "label": "Phòng B5",
+          "rect": [
+            0.5024,
+            0.6223529411764706,
+            0.66,
+            0.6570588235294118
+          ]
+        },
+        {
+          "id": "demo-2-lighting-08",
+          "label": "Kho B",
+          "rect": [
+            0.7144,
+            0.6223529411764706,
+            0.872,
+            0.6570588235294118
+          ]
+        }
+      ]
+    }
+  ]
+}

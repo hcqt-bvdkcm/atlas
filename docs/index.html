@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Trình xem Atlas 2D; mở dữ liệu mẫu hoặc gói hồ sơ được cấp quyền từ thiết bị.">
+  <title>HTORC Atlas · Share R02</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="atlas.css">
+  <script type="module" src="atlas.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="identity">
+      <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <span class="brand">HTORC Atlas</span>
+      <span class="building-name" id="dataset-mode">Dữ liệu mẫu</span>
+    </div>
+    <button id="toggle-fullscreen" class="icon-button fullscreen-button" type="button"
+      aria-label="Mở toàn màn hình" aria-pressed="false" title="Mở toàn màn hình">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="fullscreen-enter"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="fullscreen-exit"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg>
+    </button>
+    <div class="dataset-actions">
+      <button id="open-package" type="button" title="Mở gói dữ liệu Share R02 từ thiết bị">Mở ZIP</button>
+      <button id="return-demo" type="button" hidden>Mẫu</button>
+      <input type="file" id="package-file" accept=".zip,application/zip" hidden>
+    </div>
+  </header>
+
+  <p id="package-status" role="status" class="package-status" hidden></p>
+  <main id="workspace" class="workspace">
+    <aside id="drawing-catalog" class="catalog" aria-label="Chọn bản vẽ">
+      <div id="catalog-content">
+        <div class="section-heading">
+          <h2>Bản vẽ</h2>
+          <span id="sheet-count" class="count"></span>
+        </div>
+        <div class="catalog-fields">
+          <label for="floor">Tầng</label>
+          <select id="floor" disabled></select>
+          <label for="kind">Bộ môn</label>
+          <select id="kind" disabled></select>
+          <label class="mobile" for="sheet-select">Tờ bản vẽ</label>
+          <select class="mobile" id="sheet-select" disabled></select>
+        </div>
+        <div id="sheet-list" class="sheet-list" aria-label="Danh sách tờ"></div>
+      </div>
+    </aside>
+
+    <section class="drawing" aria-labelledby="drawing-title">
+      <header class="drawing-header">
+        <div class="sheet-meta">
+          <span id="drawing-code" class="sheet-code"></span>
+          <span id="drawing-floor"></span>
+          <button id="full-image" class="image-quality" type="button" aria-label="Xem ảnh gốc" title="Xem ảnh gốc" hidden>HD</button>
+        </div>
+        <h1 id="drawing-title">Đang mở bản vẽ…</h1>
+        <p id="title-notice" class="title-notice" hidden></p>
+      </header>
+
+      <div class="toolbar" aria-label="Thao tác bản vẽ">
+        <div class="zoom-controls">
+          <button id="zoom-out" type="button" class="square" aria-label="Thu nhỏ" title="Thu nhỏ (−)">−</button>
+          <output id="zoom-value" aria-label="Mức thu phóng so với vừa khung">100%</output>
+          <button id="zoom-in" type="button" class="square" aria-label="Phóng to" title="Phóng to (+)">+</button>
+        </div>
+        <div class="view-controls">
+          <button id="reset" class="icon-button" type="button" aria-label="Vừa khung" title="Vừa khung (0)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M5 9V5h4m6 0h4v4m0 6v4h-4M9 19H5v-4m4-6h6v6H9z"/></svg></button>
+          <button id="native" type="button" title="Xem ở độ phân giải gốc">1:1</button>
+        </div>
+        <label class="region">
+          <span>Khu vực</span>
+          <select id="region" aria-label="Khu vực" disabled></select>
+        </label>
+      </div>
+
+      <div id="viewport" class="viewport" tabindex="0" role="region" aria-label="Khung xem bản vẽ" aria-describedby="view-help">
+        <div id="paper" class="paper" hidden>
+          <img id="drawing-image" decoding="async" alt="" draggable="false">
+          <div id="highlight" hidden></div>
+        </div>
+        <p id="load-status" class="load-status" role="status">Đang tải danh mục bản vẽ…</p>
+        <button type="button" id="retry" class="retry" hidden>Thử lại</button>
+        <details id="pan-controls" class="pan-controls" hidden>
+          <summary aria-label="Di chuyển bản vẽ" title="Di chuyển bản vẽ"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M12 3v18M3 12h18m-4-4 4 4-4 4M7 8l-4 4 4 4m1-9 4-4 4 4m-8 10 4 4 4-4"/></svg></summary>
+          <div role="group" aria-label="Dịch vùng xem bản vẽ">
+            <button type="button" data-pan="0,1" aria-label="Xem phía trên">↑</button>
+            <button type="button" data-pan="1,0" aria-label="Xem bên trái">←</button>
+            <button type="button" data-pan="-1,0" aria-label="Xem bên phải">→</button>
+            <button type="button" data-pan="0,-1" aria-label="Xem phía dưới">↓</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="drawing-footer">
+        <span id="view-help">Kéo để di chuyển. Cuộn hoặc chụm hai ngón để thu phóng.</span>
+        <span id="image-size"></span>
+      </div>
+      <nav class="mobile-actions" aria-label="Điều hướng bản vẽ">
+        <button type="button" data-drawer="catalog" aria-haspopup="dialog" aria-controls="mobile-drawer" aria-label="Bản vẽ" title="Bản vẽ"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10z M13 3v7h7 M8 14h8 M8 17h6"/></svg><span>Bản vẽ</span></button>
+        <button type="button" data-drawer="area" aria-haspopup="dialog" aria-controls="mobile-drawer" aria-label="Tìm khu vực" title="Tìm khu vực"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M21 21l-4.5-4.5 M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg><span>Tìm</span></button>
+      </nav>
+    </section>
+
+    <aside id="drawing-inspector" class="inspector" aria-label="Tra cứu nhãn bản vẽ">
+      <section id="search-section" class="inspector-section">
+        <h2>Nhãn trên bản vẽ</h2>
+        <label class="sr-only" for="area-search">Tìm nhãn trên tờ hiện tại</label>
+        <input id="area-search" type="search" autocomplete="off" placeholder="Tìm phòng hoặc nhãn kỹ thuật">
+        <label class="search-scope"><input id="search-all" type="checkbox"> Tìm trên mọi tờ</label>
+        <p id="area-count" class="muted" role="status"></p>
+        <div id="area-list" class="area-list"></div>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="mobile-drawer" class="mobile-drawer" aria-labelledby="drawer-title">
+    <header class="drawer-header">
+      <h2 id="drawer-title"></h2>
+      <button id="drawer-close" class="icon-button" type="button" aria-label="Đóng" title="Đóng" autofocus><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" ><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </header>
+    <div id="drawer-scroll" class="drawer-scroll">
+      <div id="drawer-regions" class="drawer-regions" aria-label="Vùng trên tờ bản vẽ" hidden></div>
+      <div id="drawer-content"></div>
+    </div>
+    <footer id="drawer-footer" class="drawer-footer" hidden>
+      <button id="drawer-done" type="button">Xem bản vẽ</button>
+    </footer>
+  </dialog>
+</body>
+</html>
