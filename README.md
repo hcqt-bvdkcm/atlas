@@ -1,19 +1,22 @@
-# HTORC Atlas · Share R02
+# HTORC Atlas · Share R03 Local
 
-Trình xem Atlas 2D độc lập, dùng trên máy tính và điện thoại. Gói này chỉ chứa ứng dụng và 4 bản vẽ giả lập.
+Trình xem Atlas 2D. Gói ứng dụng này chỉ chứa bốn tờ giả lập, không chứa hồ sơ thật. Dùng cùng bộ ZIP dữ liệu Share R02, giữ nguyên ảnh HD.
 
-## Cài GitHub Pages
+## Cập nhật GitHub Pages
 
-1. Tạo repo mới dành riêng cho ứng dụng, ví dụ `atlas-viewer`.
-2. Giải nén gói ứng dụng; tải `docs/` và `README.md` vào thư mục gốc nhánh main. Bảo đảm tồn tại `docs/index.html`.
-3. Settings → Pages → Source: Deploy from a branch → Branch: main → Folder: /docs → Save.
-4. Đợi Actions hoàn tất. Settings → Pages → Visit site.
-5. Kiểm tra trên máy tính và điện thoại trước khi chia sẻ.
-
-Nếu repo đã dùng Share R01, thay toàn bộ nội dung thư mục docs bằng phiên bản R02, xóa tệp thừa của R01. Không đổi visibility của repo hiện hữu nếu chưa được duyệt. Nếu .nojekyll bị ẩn khi giải nén, tạo file trống docs/.nojekyll.
+1. Giải nén gói ứng dụng, tải docs/ và README.md vào thư mục gốc nhánh main của repo Atlas.
+2. Kiểm tra docs/index.html, docs/atlas.mjs, docs/device-store.mjs, docs/local-zip.mjs và docs/.nojekyll. Giữ cài đặt Pages: Deploy from a branch, main, /docs.
+3. Chờ GitHub Actions hoàn tất và mở trang. Kiểm tra repo/public Pages chỉ có ảnh mẫu; không đưa ZIP dữ liệu thật hoặc ảnh bản vẽ thật lên repo.
+4. Nếu từng tải hồ sơ thật lên repo công khai, việc thay file không xóa chúng khỏi lịch sử Git. Cần xử lý riêng lịch sử và các bản sao công khai.
 
 ## Sử dụng
 
-Mở trang và chọn tầng, bộ môn, bản vẽ hoặc nhãn cần tìm. Nhấn Mở ZIP để mở bộ **HTORC Atlas Share R02 Data** đã được cấp riêng; không tải ZIP lên repository. Chọn Mẫu để quay về dữ liệu giả lập. Khi tải lại trang, cần chọn lại ZIP. Gói dữ liệu R01 và nội bộ không tương thích chế độ này.
+- Mở ZIP, chọn gói dữ liệu Share R02 đã được cấp riêng. Ứng dụng kiểm tra danh mục và lưu ZIP vào IndexedDB trên chính trình duyệt.
+- Đóng/mở lại trang cùng địa chỉ, cùng trình duyệt và hồ sơ người dùng sẽ tự khôi phục dữ liệu cùng tầng, bộ môn và tờ gần nhất.
+- Cập nhật ZIP: chọn gói tương thích mới. Nếu hợp lệ, thay gói đã lưu; nếu không hợp lệ, giữ gói cũ. Nếu không đủ dung lượng, xem tạm trong phiên và giữ gói đã lưu trước đó (nếu có).
+- Xóa dữ liệu: xác nhận xóa bộ ZIP và vị trí xem đã lưu trên trình duyệt, rồi trở về dữ liệu mẫu. Tệp ZIP gốc trong thư mục tải xuống không bị xóa. Nên đóng các tab Atlas khác trước khi xóa.
+- Không tải dữ liệu thật lên máy chủ, không đồng bộ giữa thiết bị. Không lưu thông tin vị trí vào URL của hồ sơ thật.
 
-Bản vẽ thật lưu ngoài repo công khai; chỉ phân phối bộ dữ liệu cho người được cấp quyền. Dùng Chrome/Edge hiện đại; kiểm tra khả năng hỗ trợ thiết bị di động thực tế trước khi triển khai rộng. Tệp dữ liệu không có chức năng tự đồng bộ; bản ứng dụng đọc ZIP trên thiết bị.
+## Điều kiện
+
+Dùng trình duyệt Chrome/Edge hiện đại có ZIP DecompressionStream, IndexedDB và đủ dung lượng. Nếu dùng ẩn danh, đổi hồ sơ/trình duyệt/địa chỉ trang, xóa dữ liệu trang hoặc trình duyệt thu hồi bộ nhớ, cần nạp ZIP lại. Dữ liệu cục bộ không phải bản sao lưu hay cơ chế mã hóa/phân quyền. Luôn giữ ZIP gốc trong kênh phân phối được cấp quyền. Bản ảnh HD được giữ nguyên; trên điện thoại có ảnh xem nhanh và nút HD/1:1.

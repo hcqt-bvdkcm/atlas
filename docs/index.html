@@ -6,10 +6,10 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Trình xem Atlas 2D; mở dữ liệu mẫu hoặc gói hồ sơ được cấp quyền từ thiết bị.">
-  <title>HTORC Atlas · Share R02</title>
+  <title>HTORC Atlas · Share R03 Local</title>
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-  <link rel="stylesheet" href="atlas.css">
-  <script type="module" src="atlas.mjs"></script>
+  <link rel="stylesheet" href="atlas.css?v=r03local">
+  <script type="module" src="atlas.mjs?v=r03local"></script>
 </head>
 <body>
   <header class="topbar">
@@ -23,8 +23,8 @@
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="fullscreen-enter"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="fullscreen-exit"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg>
     </button>
     <div class="dataset-actions">
-      <button id="open-package" type="button" title="Mở gói dữ liệu Share R02 từ thiết bị">Mở ZIP</button>
-      <button id="return-demo" type="button" hidden>Mẫu</button>
+      <button id="open-package" type="button" title="Mở hoặc cập nhật gói dữ liệu Share R02 từ thiết bị" disabled>Mở ZIP</button>
+      <button id="delete-package" type="button" title="Xóa hồ sơ lưu trên trình duyệt này" hidden>Xóa dữ liệu</button>
       <input type="file" id="package-file" accept=".zip,application/zip" hidden>
     </div>
   </header>

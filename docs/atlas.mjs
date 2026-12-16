@@ -1,3 +1,4 @@
+import {loadDevice, saveDevice, saveView, clearDevice} from "./device-store.mjs";
 import {openAtlasZip} from "./local-zip.mjs";
 import {mountViewport} from "./viewport.mjs";
 import {areaIndex, expectedAssets, normalize, validateCatalog} from "./catalog.mjs";
@@ -40,6 +41,30 @@ let indexedAreas = [];
 let catalogReady = false;
 let zipReader = null;
 let packageGeneration = 0;
+let savedToken = null;
+let hasSavedPackage = false;
+let deviceBusy = true;
+let selectionError = false;
+let lastSelection = "";
+function deviceControls(){
+  openButton.disabled=deviceBusy;
+  openButton.textContent=zipReader||hasSavedPackage?"Cập nhật ZIP":"Mở ZIP";
+  deleteButton.hidden=!zipReader&&!hasSavedPackage;
+  deleteButton.disabled=deviceBusy;
+}
+function rememberSelection(){
+  if(!savedToken||!sheet)return;
+  const selection={to:sheet.id,floor:sheet.floor,kind:sheet.kind};
+  const token=savedToken,key=token+":"+sheet.id;
+  if(lastSelection===key)return;
+  lastSelection=key;
+  saveView(token,selection).catch(()=>{
+    if(token===savedToken&&!selectionError){
+      selectionError=true;
+      packageMessage("Hồ sơ cục bộ · Có thể không ghi nhớ được vị trí xem. Kiểm tra quyền lưu trữ của trình duyệt.");
+    }
+  });
+}
 const assetCache = new Map();
 function releaseAssets(){
   for(const url of assetCache.values()) URL.revokeObjectURL(url);
@@ -254,7 +279,7 @@ areaSearch.addEventListener("input", showAreas);
 searchAll.addEventListener("change", showAreas);
 
 function syncViewUrl() {
-  if(zipReader){clearDataUrl(); return;}
+  if(zipReader){clearDataUrl(); rememberSelection(); return;}
   const url = new URL(location.href);
   url.searchParams.set("to", sheet.id);
   url.searchParams.delete("room");
@@ -413,7 +438,7 @@ function showSheet(next, selection = {}) {
   if (selection.room) url.searchParams.set("room", selection.room);
   if (selection.zone) url.searchParams.set("zone", selection.zone);
   history.replaceState(null, "", url);
-  }else clearDataUrl();
+  }else {clearDataUrl();rememberSelection();}
   loadImage(selection);
 }
 
@@ -503,7 +528,7 @@ function activateCatalog(next,reader,requested={}){
   data=next;
   indexedAreas=areaIndex(data);
   if(reader)clearDataUrl();
-  element("return-demo").hidden=!reader;
+  deviceControls();
   element("dataset-mode").textContent=reader?"Hồ sơ trên thiết bị":"Dữ liệu mẫu";
   const initial=data.sheets.find(item=>item.id===requested.to)||data.sheets[0];
   floor.replaceChildren(...data.floors.map(item=>option(item.id,item.label)));
@@ -530,34 +555,103 @@ async function loadCatalog() {
     retry.hidden=false;
   }
 }
-const packageInput=element("package-file"), openButton=element("open-package");
+const packageInput=element("package-file"),openButton=element("open-package"),deleteButton=element("delete-package");
+async function validatePackage(file){
+  const reader=await openAtlasZip(file);
+  const payload=await reader.read("atlas-data.json");
+  const next=validateCatalog(JSON.parse(await payload.text()));
+  if(next.demo)throw new Error("Chọn gói dữ liệu sử dụng.");
+  const wanted=expectedAssets(next);
+  if(reader.paths.length!==wanted.size||reader.paths.some(path=>!wanted.has(path)))throw new Error("Gói không đúng phạm vi dữ liệu.");
+  for(const path of wanted)if(!reader.has(path))throw new Error("Gói ZIP thiếu dữ liệu.");
+  return {reader,next};
+}
+function localMessage(next){
+  return "Hồ sơ cục bộ · "+next.sheets.length+" tờ · Đã lưu trên trình duyệt này. Tự khôi phục khi mở lại; không tải tệp lên máy chủ.";
+}
+function newToken(){
+  return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+}
 openButton.addEventListener("click",()=>packageInput.click());
-element("return-demo").addEventListener("click",()=>{
-  clearDataUrl();
-  packageMessage("");
-  loadCatalog();
+deleteButton.addEventListener("click",async()=>{
+  if(!confirm("Xóa bộ hồ sơ Atlas và vị trí xem trên trình duyệt này? Tệp ZIP gốc trên thiết bị không bị xóa."))return;
+  deviceBusy=true;deviceControls();
+  try{
+    if(hasSavedPackage)await clearDevice();
+    else {try{await clearDevice();}catch{}}
+    hasSavedPackage=false;
+    savedToken=null;
+    selectionError=false;
+    ++imageRequest;
+    sharpRequest?.removeAttribute("src");
+    image.removeAttribute("src");
+    paper.hidden=true;
+    releaseAssets();
+    zipReader=null;data=null;sheet=null;indexedAreas=[];catalogReady=false;
+    areaSearch.value="";areaSearch.disabled=searchAll.disabled=true;
+    for(const control of [floor,kind,sheetSelect])control.disabled=true;
+    for(const el of [sheetList,areaList,floor,kind,sheetSelect,region])el.replaceChildren();
+    element("drawing-code").textContent="";element("drawing-floor").textContent="";
+    element("drawing-title").textContent="Đang mở dữ liệu mẫu…";
+    element("title-notice").hidden=true;element("area-count").textContent="";element("sheet-count").textContent="";
+    element("image-size").textContent="";element("dataset-mode").textContent="Dữ liệu mẫu";fullImage.hidden=true;
+    clearDataUrl();
+    packageMessage("Đã xóa hồ sơ và vị trí xem trên trình duyệt này.");
+    await loadCatalog();
+  }catch{
+    packageMessage("Chưa xóa được hồ sơ lưu. Hãy thử lại hoặc xóa dữ liệu trang trong cài đặt trình duyệt.");
+  }finally{deviceBusy=false;deviceControls();}
 });
 packageInput.addEventListener("change",async()=>{
   const file=packageInput.files?.[0];
   packageInput.value="";
-  if(!file)return;
+  if(!file||deviceBusy)return;
   const generation=++packageGeneration;
-  openButton.disabled=true;
+  deviceBusy=true;deviceControls();
   packageMessage("Đang kiểm tra gói Atlas trên thiết bị…");
   try{
-    const reader=await openAtlasZip(file);
-    const payload=await reader.read("atlas-data.json");
-    const next=validateCatalog(JSON.parse(await payload.text()));
-    if(next.demo)throw new Error("Chọn gói dữ liệu sử dụng.");
-    const wanted=expectedAssets(next);
-    if(reader.paths.length!==wanted.size||reader.paths.some(path=>!wanted.has(path)))throw new Error("Gói không đúng phạm vi dữ liệu.");
-    for(const path of wanted)if(!reader.has(path))throw new Error("Gói ZIP thiếu dữ liệu.");
+    const {reader,next}=await validatePackage(file);
     if(generation!==packageGeneration)return;
-    activateCatalog(next,reader);
-    packageMessage("Hồ sơ cục bộ · "+next.sheets.length+" tờ · Không tải tệp lên máy chủ. Khi đóng hoặc tải lại trang, cần mở ZIP lại.");
-  }catch(error){
-    if(generation===packageGeneration)packageMessage("Không mở được gói. Chọn đúng gói dữ liệu Share R02 và thử lại.");
-  }finally{openButton.disabled=false;}
+    // Restore the same sheet when updating a compatible package.
+    const pinned=zipReader&&sheet?next.sheets.find(s=>s.id===sheet.id&&s.code===sheet.code):null;
+    const target=pinned||next.sheets[0],requested={to:target.id,floor:target.floor,kind:target.kind};
+    let token=newToken();
+    packageMessage("Đang lưu hồ sơ trên trình duyệt này…");
+    try{
+      await saveDevice(file,token,requested);
+      hasSavedPackage=true;savedToken=token;selectionError=false;
+      activateCatalog(next,reader,requested);
+      packageMessage(localMessage(next));
+      // Browsers can deny persistence; IndexedDB remains usable when possible.
+      navigator.storage?.persist?.().catch(()=>{});
+    }catch{
+      savedToken=null;
+      activateCatalog(next,reader,requested);
+      packageMessage("Hồ sơ cục bộ · "+next.sheets.length+" tờ · Chưa lưu được trên thiết bị (thiếu dung lượng hoặc quyền). Chỉ xem trong phiên này. "+(hasSavedPackage?"Hồ sơ đã lưu trước đó vẫn được giữ.":"Cần mở ZIP lại khi tải trang.")+" Không tải tệp lên máy chủ.");
+    }
+  }catch{
+    packageMessage("Không mở được gói. Chọn đúng gói dữ liệu Share R02 và thử lại. Hồ sơ đang xem không bị thay thế.");
+  }finally{deviceBusy=false;deviceControls();}
 });
+async function startup(){
+  packageMessage("Đang kiểm tra hồ sơ đã lưu trên thiết bị…");
+  try{
+    const stored=await loadDevice();
+    if(stored){
+      hasSavedPackage=true;
+      const {reader,next}=await validatePackage(stored.blob);
+      savedToken=stored.token;
+      activateCatalog(next,reader,stored.view||{});
+      packageMessage(localMessage(next));
+      return;
+    }
+    packageMessage("");
+  }catch{
+    packageMessage("Không khôi phục được hồ sơ đã lưu. Hãy mở ZIP lại hoặc xóa dữ liệu trang trong cài đặt trình duyệt.");
+  }finally{
+    deviceBusy=false;deviceControls();
+  }
+  await loadCatalog();
+}
 areaSearch.disabled=searchAll.disabled=true;
-loadCatalog();
+startup();

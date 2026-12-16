@@ -400,3 +400,10 @@ summary { cursor: pointer; font-size: .88rem; color: #254a66; }
 .dataset-actions button:hover { background:#315d7e; }
 .package-status { flex:none; margin:0; padding:.5rem 1rem; background:#fff7dc; color:#463607; font-size:.85rem; }
 @media(max-width:390px){.brand-mark{display:none}.topbar{gap:.3rem}.dataset-actions button{padding:.35rem .45rem}}
+.dataset-actions button:disabled { opacity:.6; cursor:wait; }
+@media(max-width:440px){
+  .topbar{flex-wrap:wrap;justify-content:space-between}
+  .dataset-actions{margin-left:auto}
+  .dataset-actions button{min-height:36px}
+  .package-status{font-size:.8rem;padding:.4rem .75rem}
+}
