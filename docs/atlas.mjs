@@ -48,7 +48,11 @@ let selectionError = false;
 let lastSelection = "";
 function deviceControls(){
   openButton.disabled=deviceBusy;
-  openButton.textContent=zipReader||hasSavedPackage?"Cập nhật ZIP":"Mở ZIP";
+  const update=Boolean(zipReader||hasSavedPackage);
+  const label=update?"Cập nhật ZIP":"Mở ZIP";
+  openButton.dataset.mode=update?"update":"open";
+  openButton.title=label;openButton.setAttribute("aria-label",label);
+  openButton.setAttribute("aria-busy",String(deviceBusy));
   deleteButton.hidden=!zipReader&&!hasSavedPackage;
   deleteButton.disabled=deviceBusy;
 }
@@ -61,7 +65,7 @@ function rememberSelection(){
   saveView(token,selection).catch(()=>{
     if(token===savedToken&&!selectionError){
       selectionError=true;
-      packageMessage("Hồ sơ cục bộ · Có thể không ghi nhớ được vị trí xem. Kiểm tra quyền lưu trữ của trình duyệt.");
+      packageMessage("Có thể không ghi nhớ được vị trí xem. Kiểm tra quyền lưu trữ của trình duyệt.", "warning");
     }
   });
 }
@@ -90,53 +94,106 @@ function clearDataUrl(){
   for(const key of ["to","room","zone"]) url.searchParams.delete(key);
   history.replaceState(null,"",url);
 }
-function packageMessage(message) {
-  const el=element("package-status");
-  el.textContent=message; el.hidden=!message;
+let toastTimer;
+function packageMessage(message, kind="info", duration=0) {
+  clearTimeout(toastTimer);
+  const toast=element("package-toast"),el=element("package-status");
+  el.textContent=message;toast.hidden=!message;toast.dataset.kind=kind;
+  if(message&&duration>0)toastTimer=setTimeout(()=>packageMessage(""),duration);
 }
+element("dismiss-package-status").addEventListener("click",()=>packageMessage(""));
 
 const fullscreenButton = element("toggle-fullscreen");
+const exitFullscreenButton = element("exit-fullscreen");
 let mapFocus = false;
 let nativeFullscreen = false;
-
-function setMapFocus(active) {
-  mapFocus = active;
-  document.documentElement.classList.toggle("map-focus", active);
-  const label = active ? "Thoát toàn màn hình" : "Mở toàn màn hình";
-  fullscreenButton.setAttribute("aria-pressed", String(active));
-  fullscreenButton.setAttribute("aria-label", label);
-  fullscreenButton.title = label;
-  if (!active && !phoneLayout.matches) closeDrawer();
+let focusSequence = 0;
+let previousScroll = 0;
+function activeFullscreen(){
+  return document.fullscreenElement||document.webkitFullscreenElement||null;
 }
-
-fullscreenButton.addEventListener("click", async () => {
-  if (mapFocus) {
-    if (nativeFullscreen && document.fullscreenElement) {
-      await document.exitFullscreen().catch(() => {});
-    }
-    nativeFullscreen = false;
-    setMapFocus(false);
-    return;
+function syncFocusViewport(){
+  if(!mapFocus)return;
+  const vv=window.visualViewport;
+  const root=document.documentElement;
+  root.style.setProperty("--focus-vw", (vv?.width||window.innerWidth)+"px");
+  root.style.setProperty("--focus-vh", (vv?.height||window.innerHeight)+"px");
+  root.style.setProperty("--focus-left", (vv?.offsetLeft||0)+"px");
+  root.style.setProperty("--focus-top", (vv?.offsetTop||0)+"px");
+}
+function setMapFocus(active) {
+  if(mapFocus===active)return;
+  if(active)previousScroll=window.scrollY||0;
+  mapFocus=active;
+  document.documentElement.classList.toggle("map-focus",active);
+  const label=active?"Thoát toàn màn hình":"Mở toàn màn hình";
+  fullscreenButton.setAttribute("aria-pressed",String(active));
+  fullscreenButton.setAttribute("aria-label",label);
+  fullscreenButton.title=label;
+  if(active){
+    window.scrollTo(0,0);
+    syncFocusViewport();
+    exitFullscreenButton.focus({preventScroll:true});
+  }else{
+    if(drawer.open)closeDrawer();
+    for(const p of ["--focus-vw","--focus-vh","--focus-left","--focus-top"])document.documentElement.style.removeProperty(p);
+    window.scrollTo(0,previousScroll);
+    fullscreenButton.focus({preventScroll:true});
   }
+}
+async function leaveNativeFullscreen(){
+  const exit=document.exitFullscreen||document.webkitExitFullscreen;
+  if(activeFullscreen()&&typeof exit==="function"){
+    try{await exit.call(document);}catch{}
+  }
+}
+async function enterMapFocus(){
+  if(mapFocus)return;
+  const sequence=++focusSequence;
+  // Always enter the CSS focus view immediately, including when native fullscreen
+  // for HTML is unsupported (for example in some mobile browsers).
   setMapFocus(true);
-  if (document.fullscreenEnabled) {
-    try {
-      await document.documentElement.requestFullscreen();
-      nativeFullscreen = true;
-    } catch {
-      // Some embedded or mobile browsers only support a viewport-filling layout.
-    }
+  const root=document.documentElement;
+  const request=root.requestFullscreen||root.webkitRequestFullscreen;
+  if((document.fullscreenEnabled||document.webkitFullscreenEnabled)&&typeof request==="function"){
+    try{
+      await request.call(root);
+      if(sequence!==focusSequence||!mapFocus){
+        await leaveNativeFullscreen();
+      }else{
+        nativeFullscreen=Boolean(activeFullscreen());
+        syncFocusViewport();
+      }
+    }catch{/* CSS view already occupies the entire browser viewport. */}
   }
-});
-
-document.addEventListener("fullscreenchange", () => {
-  if (nativeFullscreen && !document.fullscreenElement) {
-    nativeFullscreen = false;
+}
+async function exitMapFocus(){
+  if(!mapFocus)return;
+  ++focusSequence;
+  nativeFullscreen=false;
+  setMapFocus(false);
+  await leaveNativeFullscreen();
+}
+fullscreenButton.addEventListener("click",()=>mapFocus?exitMapFocus():enterMapFocus());
+exitFullscreenButton.addEventListener("click",exitMapFocus);
+function onFullscreenChange(){
+  if(activeFullscreen()){
+    if(mapFocus){nativeFullscreen=true;syncFocusViewport();}
+    else leaveNativeFullscreen();
+  }else if(nativeFullscreen){
+    nativeFullscreen=false;
+    ++focusSequence;
     setMapFocus(false);
   }
-});
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && mapFocus && !nativeFullscreen && !drawer.open) setMapFocus(false);
+}
+document.addEventListener("fullscreenchange",onFullscreenChange);
+document.addEventListener("webkitfullscreenchange",onFullscreenChange);
+window.addEventListener("resize",syncFocusViewport);
+window.addEventListener("orientationchange",()=>requestAnimationFrame(syncFocusViewport));
+window.visualViewport?.addEventListener("resize",syncFocusViewport);
+window.visualViewport?.addEventListener("scroll",syncFocusViewport);
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&mapFocus&&!drawer.open)exitMapFocus();
 });
 
 const drawer = element("mobile-drawer");
@@ -566,9 +623,6 @@ async function validatePackage(file){
   for(const path of wanted)if(!reader.has(path))throw new Error("Gói ZIP thiếu dữ liệu.");
   return {reader,next};
 }
-function localMessage(next){
-  return "Hồ sơ cục bộ · "+next.sheets.length+" tờ · Đã lưu trên trình duyệt này. Tự khôi phục khi mở lại; không tải tệp lên máy chủ.";
-}
 function newToken(){
   return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
 }
@@ -596,10 +650,10 @@ deleteButton.addEventListener("click",async()=>{
     element("title-notice").hidden=true;element("area-count").textContent="";element("sheet-count").textContent="";
     element("image-size").textContent="";element("dataset-mode").textContent="Dữ liệu mẫu";fullImage.hidden=true;
     clearDataUrl();
-    packageMessage("Đã xóa hồ sơ và vị trí xem trên trình duyệt này.");
+    packageMessage("Đã xóa dữ liệu đã lưu.", "success", 2200);
     await loadCatalog();
   }catch{
-    packageMessage("Chưa xóa được hồ sơ lưu. Hãy thử lại hoặc xóa dữ liệu trang trong cài đặt trình duyệt.");
+    packageMessage("Chưa xóa được dữ liệu. Thử lại hoặc xóa dữ liệu trang trong cài đặt trình duyệt.", "warning");
   }finally{deviceBusy=false;deviceControls();}
 });
 packageInput.addEventListener("change",async()=>{
@@ -621,20 +675,20 @@ packageInput.addEventListener("change",async()=>{
       await saveDevice(file,token,requested);
       hasSavedPackage=true;savedToken=token;selectionError=false;
       activateCatalog(next,reader,requested);
-      packageMessage(localMessage(next));
+      packageMessage("Đã lưu "+next.sheets.length+" bản vẽ trên thiết bị.", "success", 2200);
       // Browsers can deny persistence; IndexedDB remains usable when possible.
       navigator.storage?.persist?.().catch(()=>{});
     }catch{
       savedToken=null;
       activateCatalog(next,reader,requested);
-      packageMessage("Hồ sơ cục bộ · "+next.sheets.length+" tờ · Chưa lưu được trên thiết bị (thiếu dung lượng hoặc quyền). Chỉ xem trong phiên này. "+(hasSavedPackage?"Hồ sơ đã lưu trước đó vẫn được giữ.":"Cần mở ZIP lại khi tải trang.")+" Không tải tệp lên máy chủ.");
+      packageMessage("Chưa lưu được trên thiết bị. Chỉ xem trong phiên này. "+(hasSavedPackage?"Dữ liệu đã lưu trước đó vẫn được giữ.":"Cần mở ZIP lại khi tải trang."), "warning");
     }
   }catch{
-    packageMessage("Không mở được gói. Chọn đúng gói dữ liệu Share R02 và thử lại. Hồ sơ đang xem không bị thay thế.");
+    packageMessage("Không mở được ZIP. Chọn gói Share R02 hợp lệ và thử lại. Dữ liệu hiện tại không bị thay thế.", "warning");
   }finally{deviceBusy=false;deviceControls();}
 });
 async function startup(){
-  packageMessage("Đang kiểm tra hồ sơ đã lưu trên thiết bị…");
+  // Restore silently; do not display a permanent local-data banner.
   try{
     const stored=await loadDevice();
     if(stored){
@@ -642,12 +696,12 @@ async function startup(){
       const {reader,next}=await validatePackage(stored.blob);
       savedToken=stored.token;
       activateCatalog(next,reader,stored.view||{});
-      packageMessage(localMessage(next));
+      packageMessage("");
       return;
     }
     packageMessage("");
   }catch{
-    packageMessage("Không khôi phục được hồ sơ đã lưu. Hãy mở ZIP lại hoặc xóa dữ liệu trang trong cài đặt trình duyệt.");
+    packageMessage("Không khôi phục được dữ liệu đã lưu. Hãy mở ZIP lại hoặc kiểm tra lưu trữ của trình duyệt.", "warning");
   }finally{
     deviceBusy=false;deviceControls();
   }

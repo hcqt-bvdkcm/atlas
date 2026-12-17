@@ -370,40 +370,78 @@ summary { cursor: pointer; font-size: .88rem; color: #254a66; }
 .mobile-actions span { font-size: .82rem; }
 .icon-button:focus-visible, .pan-controls summary:focus-visible { outline-offset: 1px; }
 
-.map-focus, .map-focus body { overflow: hidden; }
-.map-focus body { height: 100dvh; display: flex; flex-direction: column; }
-.map-focus .topbar { flex: none; min-height: 0; padding-block: .35rem; }
-.map-focus .workspace, .map-focus .drawing { flex: 1; min-height: 0; width: 100%; }
-.map-focus .workspace { display: flex; flex-direction: column; }
-.map-focus .workspace > .catalog, .map-focus .workspace > .inspector, .map-focus .drawing-footer { display: none; }
-.map-focus .viewport { flex: 1; min-height: 0; height: auto; }
-.map-focus .toolbar .region { display: none; }
-.map-focus .drawing-header { flex: none; padding-block: .35rem; }
-.map-focus .drawing-header h1 { font-size: 1.1rem; margin-block: .1rem 0; }
-@media (min-width: 961px), (min-width: 768px) and (min-height: 561px) {
-  .map-focus .drawing {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas: "heading heading" "map map" "zoom menu";
-  }
-  .map-focus .drawing-header { grid-area: heading; }
-  .map-focus .viewport { grid-area: map; }
-  .map-focus .toolbar { grid-area: zoom; justify-content: flex-start; }
-  .map-focus .mobile-actions { grid-area: menu; display: flex; align-items: center; gap: .35rem; padding: .32rem .55rem; background: #143047; }
-  .map-focus .mobile-actions button { min-height: 44px; padding: .2rem .6rem; border: 1px solid #617d93; border-radius: 6px; color: #fff; background: #224861; }
-  .map-focus .mobile-actions button:hover { background: #315d7e; }
+
+/* Compact file controls. Text remains in accessible names and tooltip titles. */
+.dataset-actions { display:flex; gap:.35rem; flex:none; align-items:center; }
+.dataset-actions button { width:44px;height:44px; padding:0;background:#203e56;color:white;border:1px solid #6c879c;border-radius:6px; }
+.dataset-actions button:hover:not(:disabled) { background:#315d7e; }
+.dataset-actions button:disabled { opacity:.6;cursor:wait; }
+#open-package[data-mode="open"] .icon-update-zip,
+#open-package[data-mode="update"] .icon-open-zip { display:none; }
+
+/* Feedback floating above the UI, never a row that consumes canvas height. */
+.package-toast {
+  position:fixed; z-index:30; top:calc(74px + env(safe-area-inset-top)); right:calc(12px + env(safe-area-inset-right));
+  max-width:min(28rem,calc(100vw - 24px)); display:flex;align-items:center;gap:.6rem;
+  padding:.55rem .65rem; color:#17334a;background:#fff;border:1px solid #b8cad9;border-radius:8px;
+  font-size:.85rem;box-shadow:0 4px 20px #142c4826;
+}
+.package-toast[data-kind="warning"] { color:#684005;border-color:#d5ae66;background:#fff8e8; }
+.package-toast[data-kind="success"] { color:#145440;border-color:#a4c9ba; }
+.package-toast button { flex:none;min-width:32px;min-height:32px;border:0;border-radius:5px;color:inherit;background:transparent; }
+.package-toast button:hover { background:#dbe8ef; }
+@media(max-width:390px){
+  .brand-mark{display:none}
+  .topbar{gap:.35rem}
+  .dataset-actions{gap:.3rem}
+}
+@media(max-width:340px){
+  .topbar{padding-inline:calc(.5rem + env(safe-area-inset-left)) calc(.5rem + env(safe-area-inset-right))}
+  .brand{font-size:.92rem}
 }
 
-.dataset-actions { display:flex; gap:.35rem; flex:none; align-items:center; }
-.dataset-actions button { background:#203e56; color:white; border:1px solid #6c879c; border-radius:6px; padding:.35rem .55rem; font:inherit; font-size:.85rem; white-space:nowrap; cursor:pointer; }
-.dataset-actions button:hover { background:#315d7e; }
-.package-status { flex:none; margin:0; padding:.5rem 1rem; background:#fff7dc; color:#463607; font-size:.85rem; }
-@media(max-width:390px){.brand-mark{display:none}.topbar{gap:.3rem}.dataset-actions button{padding:.35rem .45rem}}
-.dataset-actions button:disabled { opacity:.6; cursor:wait; }
-@media(max-width:440px){
-  .topbar{flex-wrap:wrap;justify-content:space-between}
-  .dataset-actions{margin-left:auto}
-  .dataset-actions button{min-height:36px}
-  .package-status{font-size:.8rem;padding:.4rem .75rem}
+/* Focus mode must be visibly different even when the Fullscreen API is unavailable.
+   The canvas fills the current visual viewport; controls float above it. */
+.focus-exit { display:none; }
+.map-focus,.map-focus body { overflow:hidden;overscroll-behavior:none; }
+.map-focus body { margin:0; }
+.map-focus .topbar,.map-focus .workspace > .catalog,.map-focus .workspace > .inspector,
+.map-focus .drawing-footer { display:none; }
+.map-focus .workspace {
+  position:fixed;z-index:20;left:var(--focus-left,0px);top:var(--focus-top,0px);
+  width:var(--focus-vw,100vw);height:var(--focus-vh,100dvh);
+  min-width:0;min-height:0;max-width:none;display:block;overflow:hidden;
 }
+.map-focus .drawing { position:absolute;inset:0;display:block;min-height:0;min-width:0;width:auto;height:auto; }
+.map-focus .viewport { position:absolute;inset:0;width:100%;height:100%;min-height:0; }
+.map-focus .focus-exit {
+  position:absolute;z-index:6;display:inline-grid;top:calc(8px + env(safe-area-inset-top));
+  right:calc(8px + env(safe-area-inset-right));width:44px;height:44px;padding:0;
+  color:#fff;background:#203e56;border:1px solid #6c879c;border-radius:7px;box-shadow:0 2px 8px #142c4830;
+}
+.map-focus .drawing-header {
+  display:block;position:absolute;z-index:5;top:calc(8px + env(safe-area-inset-top));
+  right:calc(60px + env(safe-area-inset-right));padding:0;background:transparent;max-width:max-content;
+}
+.map-focus .drawing-header h1,.map-focus .drawing-header .title-notice,
+.map-focus .drawing-header #drawing-code,.map-focus .drawing-header #drawing-floor { display:none; }
+.map-focus .image-quality { box-shadow:0 2px 8px #142c4830;min-width:44px; }
+.map-focus .mobile-actions {
+  position:absolute;z-index:5;display:flex;align-items:center;
+  top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));
+  gap:.33rem;padding:0;background:transparent;
+}
+.map-focus .mobile-actions button {
+  display:grid;place-items:center;min-width:44px;min-height:44px;width:44px;height:44px;
+  padding:0;border:1px solid #9eb2c3;border-radius:7px;background:#fff;color:#203e56;box-shadow:0 2px 8px #142c4830;
+}
+.map-focus .mobile-actions button span { display:none; }
+.map-focus .toolbar {
+  position:absolute;z-index:5;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:max-content;max-width:calc(100% - 16px);flex-wrap:nowrap;align-items:center;justify-content:center;
+  padding:4px;gap:.35rem;border:1px solid #bfcddb;border-radius:8px;box-shadow:0 2px 8px #142c4830;
+}
+.map-focus .toolbar button { min-height:44px;min-width:44px; }
+.map-focus .toolbar .region { display:none; }
+.map-focus .pan-controls { bottom:calc(67px + env(safe-area-inset-bottom));right:calc(8px + env(safe-area-inset-right)); }
+.map-focus .package-toast { top:calc(60px + env(safe-area-inset-top)); }
